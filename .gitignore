@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+.env
+.env.local
+*.log
+pnpm-lock.yaml
+npm-debug.log*
+yarn.lock
+.DS_Store

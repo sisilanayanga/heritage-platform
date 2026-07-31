@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: heritage-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: heritage-api
+  template:
+    metadata:
+      labels:
+        app: heritage-api
+    spec:
+      containers:
+        - name: api
+          image: heritage-api:latest
+          ports:
+            - containerPort: 3000
