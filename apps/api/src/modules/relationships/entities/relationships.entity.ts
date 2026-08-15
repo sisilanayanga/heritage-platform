@@ -1,7 +1,9 @@
 export class RelationshipsEntity {
   id!: string;
   tenantId!: string;
-  name!: string;
+  kind!: string;
+  fromPersonId!: string;
+  toPersonId!: string;
   createdAt!: Date;
   updatedAt!: Date;
 }
