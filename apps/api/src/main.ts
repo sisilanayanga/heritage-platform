@@ -1,3 +1,7 @@
+import * as dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+
 import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
@@ -6,6 +10,7 @@ import { AppModule } from "./app.module";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(new Logger());
+  app.enableCors({ origin: true, credentials: true });
   app.setGlobalPrefix("api", { exclude: ["health"] });
   app.useGlobalPipes(
     new ValidationPipe({

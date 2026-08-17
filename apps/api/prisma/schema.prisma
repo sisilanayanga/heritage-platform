@@ -47,6 +47,8 @@ model Person {
   id        String   @id @default(cuid())
   tenantId  String
   name      String
+  firstName String?
+  surname   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -54,18 +56,20 @@ model Person {
   asToPerson   Relationship[] @relation("toPerson")
 
   @@index([tenantId])
+  @@index([tenantId, firstName])
+  @@index([tenantId, surname])
 }
 
 model Relationship {
-  id          String   @id @default(cuid())
-  tenantId    String
-  kind        String
+  id           String   @id @default(cuid())
+  tenantId     String
+  kind         String
   fromPersonId String
-  toPersonId  String
-  fromPerson  Person   @relation("fromPerson", fields: [fromPersonId], references: [id], onDelete: Cascade)
-  toPerson    Person   @relation("toPerson", fields: [toPersonId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  toPersonId   String
+  fromPerson   Person   @relation("fromPerson", fields: [fromPersonId], references: [id], onDelete: Cascade)
+  toPerson     Person   @relation("toPerson", fields: [toPersonId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([tenantId, fromPersonId])
   @@index([tenantId, toPersonId])

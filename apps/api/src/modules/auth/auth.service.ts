@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "../../core/prisma/prisma.service";
 import { Auth0Service } from "./services/auth0.service";
+import { Auth0ManagementService } from "./services/auth0-management.service";
 import { JwtService, JwtPayload } from "./services/jwt.service";
 import {
   Auth0CallbackDto,
@@ -20,6 +21,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private auth0Service: Auth0Service,
+    private auth0ManagementService: Auth0ManagementService,
     private jwtService: JwtService,
   ) {}
 
@@ -69,7 +71,7 @@ export class AuthService {
   }
 
   async registerTenant(dto: RegisterTenantDto) {
-    // 1. Check if user already exists
+    // 1. Check if user already exists in DB
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -78,15 +80,30 @@ export class AuthService {
       throw new ConflictException("User already exists");
     }
 
-    // 2. Create new tenant
+    // 2. Check if user exists in Auth0
+    const auth0User = await this.auth0ManagementService.getUserByEmail(dto.email);
+    if (auth0User) {
+      throw new ConflictException(
+        "User already exists in Auth0. Please login instead.",
+      );
+    }
+
+    // 3. Create user in Auth0
+    const createdAuth0User = await this.auth0ManagementService.createUser(
+      dto.email,
+      dto.name,
+      dto.password,
+    );
+
+    // 4. Create new tenant
     const tenant = await this.prisma.tenant.create({
       data: { name: dto.tenantName },
     });
 
-    // 3. Create user as admin of tenant
+    // 5. Create user in database with Auth0 ID
     const user = await this.prisma.user.create({
       data: {
-        id: `auth0_${Date.now()}_${Math.random()}`, // Temporary ID - will be updated from Auth0
+        id: createdAuth0User.user_id,
         email: dto.email,
         name: dto.name,
         tenantId: tenant.id,
@@ -97,8 +114,7 @@ export class AuthService {
     return {
       user,
       tenant,
-      message:
-        "Tenant created successfully. Complete Auth0 registration to activate account.",
+      message: "Tenant created successfully! You can now login with your credentials.",
     };
   }
 
@@ -116,7 +132,7 @@ export class AuthService {
       throw new BadRequestException("Invite code has expired");
     }
 
-    // 2. Check if user already exists
+    // 2. Check if user already exists in DB
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -125,10 +141,25 @@ export class AuthService {
       throw new ConflictException("User already exists");
     }
 
-    // 3. Create user with tenant from invite
+    // 3. Check if user exists in Auth0
+    const auth0User = await this.auth0ManagementService.getUserByEmail(dto.email);
+    if (auth0User) {
+      throw new ConflictException(
+        "User already exists in Auth0. Please login instead.",
+      );
+    }
+
+    // 4. Create user in Auth0
+    const createdAuth0User = await this.auth0ManagementService.createUser(
+      dto.email,
+      dto.name,
+      dto.password,
+    );
+
+    // 5. Create user in database with tenant from invite
     const user = await this.prisma.user.create({
       data: {
-        id: `auth0_${Date.now()}_${Math.random()}`, // Temporary ID
+        id: createdAuth0User.user_id,
         email: dto.email,
         name: dto.name,
         tenantId: invite.tenantId,
@@ -136,7 +167,7 @@ export class AuthService {
       },
     });
 
-    // 4. Delete the used invite
+    // 6. Delete the used invite
     await this.prisma.invite.delete({
       where: { code: dto.inviteCode },
     });
@@ -144,7 +175,7 @@ export class AuthService {
     return {
       user,
       tenantId: invite.tenantId,
-      message: "Successfully joined tenant. Complete Auth0 registration to activate.",
+      message: "Successfully joined tenant! You can now login with your credentials.",
     };
   }
 

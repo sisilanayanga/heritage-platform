@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
+import { authOConstants } from "../constants";
 
 export interface Auth0Tokens {
   access_token: string;
@@ -19,9 +20,9 @@ export interface Auth0User {
 
 @Injectable()
 export class Auth0Service {
-  private auth0Domain = process.env.AUTH0_DOMAIN;
-  private auth0ClientId = process.env.AUTH0_CLIENT_ID;
-  private auth0ClientSecret = process.env.AUTH0_CLIENT_SECRET;
+  // private auth0Domain = process.env.AUTH0_DOMAIN;
+  // private auth0ClientId = process.env.AUTH0_CLIENT_ID;
+  // private auth0ClientSecret = process.env.AUTH0_CLIENT_SECRET;
   private auth0Audience = process.env.AUTH0_AUDIENCE;
 
   async exchangeCodeForTokens(
@@ -30,11 +31,11 @@ export class Auth0Service {
   ): Promise<Auth0Tokens> {
     try {
       const response = await axios.post(
-        `https://${this.auth0Domain}/oauth/token`,
+        `https://${authOConstants.AUTH0_DOMAIN}/oauth/token`,
         {
-          client_id: this.auth0ClientId,
-          client_secret: this.auth0ClientSecret,
-          audience: this.auth0Audience,
+          client_id: authOConstants.AUTH0_CLIENT_ID,
+          client_secret: authOConstants.AUTH0_CLIENT_SECRET,
+          audience: authOConstants.AUTH0_AUDIENCE,
           grant_type: "authorization_code",
           code,
           redirect_uri: redirectUri,
@@ -52,7 +53,7 @@ export class Auth0Service {
   async getUserInfo(accessToken: string): Promise<Auth0User> {
     try {
       const response = await axios.get(
-        `https://${this.auth0Domain}/userinfo`,
+        `https://${authOConstants.AUTH0_DOMAIN}/userinfo`,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,

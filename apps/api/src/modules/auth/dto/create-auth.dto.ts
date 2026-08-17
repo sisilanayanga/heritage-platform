@@ -22,6 +22,10 @@ export class RegisterTenantDto {
   @MinLength(1)
   @MaxLength(100)
   tenantName!: string;
+
+  @IsString()
+  @MinLength(8)
+  password!: string;
 }
 
 export class JoinTenantDto {
@@ -36,6 +40,10 @@ export class JoinTenantDto {
   @IsString()
   @IsNotEmpty()
   inviteCode!: string;
+
+  @IsString()
+  @MinLength(8)
+  password!: string;
 }
 
 export class CreateInviteDto {

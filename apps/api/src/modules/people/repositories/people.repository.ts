@@ -24,18 +24,27 @@ export class PeopleRepository {
   }
 
   async create(tenantId: string, data: CreatePeopleDto) {
+    const normalized = this.normalizePersonName(data);
+
     return this.prisma.person.create({
       data: {
         tenantId,
-        name: data.name,
+        name: normalized.name,
+        firstName: normalized.firstName,
+        surname: normalized.surname,
       },
     });
   }
 
   async update(tenantId: string, id: string, data: Partial<CreatePeopleDto>) {
+    const normalized = this.normalizePersonName(data);
+
     return this.prisma.person.update({
       where: { id },
-      data,
+      data: {
+        ...data,
+        ...normalized,
+      },
       include: {
         asFromPerson: true,
         asToPerson: true,
@@ -47,5 +56,22 @@ export class PeopleRepository {
     return this.prisma.person.delete({
       where: { id },
     });
+  }
+
+  private normalizePersonName(data: Partial<CreatePeopleDto>) {
+    const providedName = (data.name ?? "").trim();
+    const parsedNameParts = providedName ? providedName.split(/\s+/) : [];
+    const firstName = (data.firstName ?? parsedNameParts[0] ?? "").trim();
+    const surname = (data.surname ?? parsedNameParts.slice(1).join(" ")).trim();
+    const name =
+      providedName ||
+      [firstName, surname].filter(Boolean).join(" ") ||
+      "Unknown Person";
+
+    return {
+      name,
+      firstName: firstName || undefined,
+      surname: surname || undefined,
+    };
   }
 }

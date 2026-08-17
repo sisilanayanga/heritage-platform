@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   UseGuards,
   Req,
   Param,
@@ -12,6 +13,7 @@ import { JwtAuthGuard } from "../../core/auth/jwt-auth.guard";
 import { TenantGuard } from "../../core/tenancy/tenant.guard";
 import { RelationshipsService } from "../relationships/relationships.service";
 import { CreateRelationshipsDto } from "../relationships/dto/create-relationships.dto";
+import { CreatePeopleDto } from "./dto/create-people.dto";
 
 @Controller("people")
 @UseGuards(JwtAuthGuard, TenantGuard)
@@ -26,6 +28,11 @@ export class PeopleController {
     return this.service.list(request.tenantId);
   }
 
+  @Post()
+  create(@Body() dto: CreatePeopleDto, @Req() request: { tenantId: string }) {
+    return this.service.create(request.tenantId, dto);
+  }
+
   @Get("family-trees/roots")
   getRootPersons(@Req() request: { tenantId: string }) {
     return this.service.getRootPersons(request.tenantId);
@@ -34,6 +41,15 @@ export class PeopleController {
   @Get(":personId")
   getById(@Param("personId") personId: string, @Req() request: { tenantId: string }) {
     return this.service.getById(request.tenantId, personId);
+  }
+
+  @Patch(":personId")
+  update(
+    @Param("personId") personId: string,
+    @Body() dto: Partial<CreatePeopleDto>,
+    @Req() request: { tenantId: string },
+  ) {
+    return this.service.update(request.tenantId, personId, dto);
   }
 
   @Get(":personId/family-tree")

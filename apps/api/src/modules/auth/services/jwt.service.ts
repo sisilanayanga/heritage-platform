@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import * as jwt from "jsonwebtoken";
+import { jwtConstants } from "../constants";
 
 export interface JwtPayload {
   sub: string;
@@ -11,7 +12,7 @@ export interface JwtPayload {
 
 @Injectable()
 export class JwtService {
-  private secret = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+  private secret = jwtConstants.JWT_SECRET || "your-secret-key-change-in-production";
   private expiresIn = "7d";
 
   generateToken(payload: JwtPayload): string {

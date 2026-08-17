@@ -6,6 +6,8 @@ export interface PersonNode {
   id: string;
   tenantId: string;
   name: string;
+  firstName?: string | null;
+  surname?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
